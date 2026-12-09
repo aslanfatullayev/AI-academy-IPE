@@ -1,0 +1,8 @@
+{
+  "name": "AI KIDS ACADEMY",
+  "description": "Интерактивная образовательная платформа AI KIDS ACADEMY: 12 месяцев, 144 урока по искусственному интеллекту для учеников 3–7 классов, 12 итоговых проектов и 24 ВАУ-занятия.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

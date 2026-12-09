@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      window.addEventListener('error', function (e) {
+        if (e && typeof e.filename === 'string' && e.filename.indexOf('chrome-extension://') === 0) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      }, true);
+    </script>
+    <title>AI KIDS ACADEMY — Интерактивный учебник по искусственному интеллекту (144 урока)</title>
+    <meta
+      name="description"
+      content="Интерактивная образовательная платформа AI KIDS ACADEMY: 12 месяцев, 144 урока по искусственному интеллекту для учеников 3–7 классов, 12 итоговых проектов и 24 ВАУ-занятия."
+    />
+    <meta property="og:title" content="AI KIDS ACADEMY — 144 урока по искусственному интеллекту" />
+    <meta
+      property="og:description"
+      content="Годовая образовательная платформа для школьников 3–7 классов: от знакомства с нейросетями до собственной книги, дизайна, игры, модели ИИ, приложения, чат-бота и выставки инноваций."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F8FAFC] text-[#0F172A] antialiased selection:bg-blue-100 selection:text-blue-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
