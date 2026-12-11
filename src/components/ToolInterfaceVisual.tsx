@@ -27,9 +27,39 @@ const CALLOUTS: Record<ToolInterfaceKind, CalloutItem[]> = {
     { num: '3', label: 'Проверка автора и надёжности сайта' },
   ],
   gemini: [
-    { num: '1', label: 'Подробный промпт с ролью и деталями' },
-    { num: '2', label: 'Структурированный ответ ИИ (перепроверь факты!)' },
-    { num: '3', label: 'Поле для уточняющего вопроса' },
+    { num: '1', label: 'Твой первый короткий вопрос помощнику' },
+    { num: '2', label: 'Ответ ИИ и напоминание перепроверить факты' },
+    { num: '3', label: 'Поле ввода нового вопроса внизу окна' },
+  ],
+  gemini_bricks: [
+    { num: '1', label: '3 цветных кирпичика: Действие + Тема + Условие' },
+    { num: '2', label: 'Проверка счёта: ровно столько пунктов, сколько просил' },
+    { num: '3', label: 'Короткое уточнение, если ИИ дал лишнее' },
+  ],
+  gemini_compare: [
+    { num: '1', label: 'Слабый запрос «До» из 3 слов — скучный ответ' },
+    { num: '2', label: 'Сильный промпт «После» по формуле 4 деталей' },
+    { num: '3', label: 'Сравнение по 3 критериям: ясность, интерес, формат' },
+  ],
+  gemini_image_studio: [
+    { num: '1', label: 'Промпт из 5 элементов: Герой + Действие + Место + Стиль + Свет' },
+    { num: '2', label: 'Проверка мелких деталей на сгенерированной картинке' },
+    { num: '3', label: 'Сохранение файла + честная подпись «Создано с помощью ИИ»' },
+  ],
+  character_passport_editor: [
+    { num: '1', label: 'Запрос в Gemini на 5 необычных имён и 3 детали' },
+    { num: '2', label: 'Отбор лучшего автором + добавление смешной привычки' },
+    { num: '3', label: 'Сохранение 6 полей анкеты в файле Анкета_Персонажа (Ctrl+S)' },
+  ],
+  gemini_portrait_loop: [
+    { num: '1', label: 'Черновик v1 по 4 частям анкеты + «без текста на картинке»' },
+    { num: '2', label: 'Уточнение v2: меняем 1–2 детали (глаза, шарф, фон)' },
+    { num: '3', label: 'ПКМ → Сохранить как portret_personazha после осмотра артефактов' },
+  ],
+  gemini_role_tester: [
+    { num: '1', label: 'Ролевой промпт из 4 блоков (Кто ты / Речь / Всегда / Никогда)' },
+    { num: '2', label: 'Проверка тремя вопросами: обычный, полезный и хитрый тест' },
+    { num: '3', label: 'Усиление правила при нарушении + сохранение в Правила_Персонажа' },
   ],
   canva: [
     { num: '1', label: 'Панель слева: Элементы, Текст, Загрузки' },
@@ -115,20 +145,20 @@ export const ToolInterfaceVisual: React.FC<ToolInterfaceVisualProps> = ({
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 <span className="ml-2 font-display text-xs font-extrabold text-slate-800">
-                  Gemini — Диалог с ИИ
+                  Gemini — Знакомство и первый вопрос
                 </span>
               </div>
               <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
-                Новый чат
+                Первый диалог
               </span>
             </div>
             <div className="space-y-3 p-4">
               <div className="flex items-start justify-end gap-2">
                 <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-blue-600 px-3.5 py-2.5 text-xs leading-relaxed text-white">
                   <div className="mb-1 flex items-center gap-1.5 text-[10px] font-bold text-blue-100">
-                    <Pin n="1" /> Твой подробный промпт
+                    <Pin n="1" /> Твой вопрос помощнику
                   </div>
-                  «Объясни для ученика 5 класса тему: {shortPrompt}. Приведи 3 понятных примера и короткий план действий.»
+                  «{shortPrompt}»
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
@@ -138,27 +168,322 @@ export const ToolInterfaceVisual: React.FC<ToolInterfaceVisualProps> = ({
                 <div className="flex-1 rounded-2xl rounded-tl-sm border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
                   <div className="mb-1.5 flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
-                      <Pin n="2" /> Структурированный ответ ИИ
+                      <Pin n="2" /> Ответ ИИ-помощника
                     </span>
                     <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
                       Проверь факты!
                     </span>
                   </div>
                   <div className="space-y-1 text-[11px] leading-relaxed text-slate-600">
-                    <p>• Идея №1: понятное объяснение с примером из жизни.</p>
-                    <p>• Идея №2: шаги для самостоятельной проверки и улучшения.</p>
-                    <p>• Совет: уточни стиль, длину или попроси оформить таблицей.</p>
+                    <p>• Пример 1: голосовой помощник понимает речь и отвечает на вопрос.</p>
+                    <p>• Пример 2: навигатор предсказывает пробки на дорогах.</p>
+                    <p>• Пример 3: камера узнаёт лица и улучшает снимок в темноте.</p>
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2">
                 <Pin n="3" />
                 <span className="flex-1 text-xs text-slate-400">
-                  Напиши уточнение: «Сократи до 3 пунктов и добавь пример…»
+                  Напиши свой вопрос и нажми Enter…
                 </span>
                 <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white">
                   Отправить
                 </span>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'gemini_bricks':
+        return (
+          <div className="overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-2xs">
+            <div className="flex items-center justify-between border-b border-indigo-100 bg-indigo-50/70 px-3.5 py-2">
+              <span className="font-display text-xs font-extrabold text-indigo-950">
+                Gemini — Сборка промпта из 3 кирпичиков
+              </span>
+              <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200">
+                Формула 1 + 2 + 3
+              </span>
+            </div>
+            <div className="space-y-3 p-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800">
+                  <Pin n="1" /> Разбираем твой промпт на 3 кирпичика
+                </div>
+                <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                  <span className="rounded-lg bg-blue-600 px-2.5 py-1 text-white">
+                    Действие: Объясни
+                  </span>
+                  <span className="rounded-lg bg-amber-500 px-2.5 py-1 text-slate-950">
+                    Тема: почему радуга разноцветная
+                  </span>
+                  <span className="rounded-lg bg-emerald-600 px-2.5 py-1 text-white">
+                    Условие: простыми словами за 3 предложения
+                  </span>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 sm:col-span-8">
+                  <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-emerald-950">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Pin n="2" /> Считаем предложения в ответе
+                    </span>
+                    <span className="rounded bg-emerald-600 px-1.5 py-0.5 font-mono text-[10px] text-white">
+                      3 / 3 ✓
+                    </span>
+                  </div>
+                  <ol className="list-decimal space-y-1 pl-4 text-[11px] text-slate-700">
+                    <li>Солнечный свет кажется белым, но состоит из 7 цветов.</li>
+                    <li>Капли дождя работают как маленькие призмы и разделяют луч.</li>
+                    <li>Поэтому после дождя на небе появляется цветная дуга.</li>
+                  </ol>
+                </div>
+                <div className="flex flex-col justify-between rounded-xl border border-violet-200 bg-violet-50/70 p-3 sm:col-span-4">
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-violet-950">
+                    <Pin n="3" /> Если выдал лишнее
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-violet-900">
+                    ИИ написал 8 пунктов вместо 4? Просто уточни:
+                  </p>
+                  <div className="mt-2 rounded-lg bg-white px-2.5 py-1.5 font-mono text-[10px] font-bold text-violet-800 ring-1 ring-violet-200">
+                    «Оставь ровно 4!»
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'gemini_compare':
+        return (
+          <div className="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-2xs">
+            <div className="flex items-center justify-between border-b border-amber-100 bg-amber-50/70 px-3.5 py-2">
+              <span className="font-display text-xs font-extrabold text-amber-950">
+                Gemini — Лаборатория сравнения «До и После»
+              </span>
+              <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 ring-1 ring-amber-200">
+                Эксперимент 4 деталей
+              </span>
+            </div>
+            <div className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+              <div className="space-y-2 bg-rose-50/40 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-rose-900">
+                    <Pin n="1" /> ДО (слабый запрос)
+                  </span>
+                  <span className="rounded bg-rose-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-rose-800">
+                    2 / 5
+                  </span>
+                </div>
+                <div className="rounded-lg bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-700 ring-1 ring-rose-200">
+                  «Придумай рецепт бутерброда»
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-600">
+                  Ответ ИИ: «Возьмите хлеб, положите сыр и съешьте.» — слишком скучно, нет роли и формата.
+                </p>
+              </div>
+              <div className="space-y-2 bg-emerald-50/40 p-3.5">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-900">
+                    <Pin n="2" /> ПОСЛЕ (4 детали)
+                  </span>
+                  <span className="rounded bg-emerald-600 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                    5 / 5 ★
+                  </span>
+                </div>
+                <div className="rounded-lg bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-800 ring-1 ring-emerald-200">
+                  «Ты — весёлый повар. Бутерброд-медвежонок из хлеба, сыра, огурца и помидора в 4 шага»
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+                  <Pin n="3" /> Ясно ✓ · Интересно ✓ · Ровно 4 шага ✓
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'gemini_image_studio':
+        return (
+          <div className="overflow-hidden rounded-xl border border-violet-200 bg-white shadow-2xs">
+            <div className="flex items-center justify-between border-b border-violet-100 bg-violet-50/70 px-3.5 py-2">
+              <span className="font-display text-xs font-extrabold text-violet-950">
+                Gemini — Студия ИИ-иллюстраций и сказок
+              </span>
+              <span className="rounded-md bg-violet-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                5 элементов + подпись ИИ
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-12">
+              <div className="space-y-2 sm:col-span-7">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-900">
+                  <Pin n="1" /> Промпт из 5 элементов
+                </div>
+                <div className="flex flex-wrap gap-1 text-[10px] font-bold">
+                  <span className="rounded bg-violet-100 px-2 py-0.5 text-violet-900">1. Ёжик в очках</span>
+                  <span className="rounded bg-blue-100 px-2 py-0.5 text-blue-900">2. Читает книгу</span>
+                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-900">3. На грибе в лесу</span>
+                  <span className="rounded bg-amber-100 px-2 py-0.5 text-amber-900">4. 3D-мультфильм</span>
+                  <span className="rounded bg-rose-100 px-2 py-0.5 text-rose-900">5. Тёплый свет</span>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-700">
+                  <div className="mb-1 flex items-center gap-1.5 font-bold text-slate-900">
+                    <Pin n="2" /> Чек-лист проверки деталей
+                  </div>
+                  <p>Очки на месте? Лапки ровные? Книга светится? Если деталь пропала — напиши уточнение!</p>
+                </div>
+              </div>
+              <div className="flex flex-col justify-between rounded-xl border border-violet-200 bg-linear-to-br from-violet-50 to-sky-50 p-3 sm:col-span-5">
+                <div className="text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600 text-lg text-white shadow-xs">
+                    ✦
+                  </div>
+                  <div className="mt-2 font-mono text-[11px] font-bold text-slate-800">
+                    magiya_1.png
+                  </div>
+                  <div className="text-[10px] text-slate-600">+ Сказка_Магия.txt (4 предл.)</div>
+                </div>
+                <div className="mt-2 flex items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-1 text-[10px] font-extrabold text-violet-800 ring-1 ring-violet-200">
+                  <Pin n="3" /> Создано с помощью ИИ
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'character_passport_editor':
+        return (
+          <div className="overflow-hidden rounded-xl border border-blue-200 bg-white shadow-2xs">
+            <div className="flex items-center justify-between border-b border-blue-100 bg-blue-50/70 px-3.5 py-2">
+              <span className="font-display text-xs font-extrabold text-blue-950">
+                Связка автора: Gemini (идеи) + «Анкета_Персонажа.txt»
+              </span>
+              <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-blue-700 ring-1 ring-blue-200">
+                AI_Kids_МойПроект
+              </span>
+            </div>
+            <div className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-12 sm:divide-x sm:divide-y-0">
+              <div className="space-y-2 bg-slate-50 p-3.5 sm:col-span-5">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-900">
+                  <Pin n="1" /> Gemini: 5 имён + 3 детали
+                </div>
+                <div className="rounded-lg border border-blue-200 bg-white p-2.5 text-[11px] text-slate-700">
+                  «Предложи 5 коротких имён и 3 яркие детали для совёнка-робота из библиотеки будущего.»
+                </div>
+                <div className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] font-bold text-amber-900 ring-1 ring-amber-200">
+                  <Pin n="2" /> Выбираешь и меняешь ТЫ!
+                </div>
+              </div>
+              <div className="space-y-1.5 bg-white p-3.5 sm:col-span-7">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-extrabold text-slate-900">
+                    <Pin n="3" /> Анкета_Персонажа.txt
+                  </span>
+                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                    Ctrl + S ✓
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                  {[
+                    'Имя: Совёнок-робот Бип',
+                    'Детали: очки, жёлтый шарф',
+                    'Характер: добрый, любопытный',
+                    'Сила: объясняет трудные слова',
+                    'История: из библиотеки будущего',
+                    'Привычка: считает облака',
+                  ].map((field) => (
+                    <div
+                      key={field}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold text-slate-700"
+                    >
+                      {field}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'gemini_portrait_loop':
+        return (
+          <div className="overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-2xs">
+            <div className="flex items-center justify-between border-b border-indigo-100 bg-indigo-50/70 px-3.5 py-2">
+              <span className="font-display text-xs font-extrabold text-indigo-950">
+                Gemini — Круг улучшений портрета (v1 → v2)
+              </span>
+              <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200">
+                без текста на картинке
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-3 p-3.5 sm:grid-cols-3">
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-slate-900">
+                  <Pin n="1" /> Попытка v1 (черновик)
+                </div>
+                <p className="text-[11px] leading-snug text-slate-600">
+                  Берём 4 части из анкеты + «без текста на картинке». Замечаем: фон сероват, нужен шарф.
+                </p>
+              </div>
+              <div className="space-y-1.5 rounded-xl border border-blue-200 bg-blue-50/60 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-blue-950">
+                  <Pin n="2" /> Уточнение v2
+                </div>
+                <p className="font-mono text-[10px] leading-snug text-blue-900">
+                  «Сделай глаза больше и дружелюбнее, добавь жёлтый шарф и светлую библиотеку.»
+                </p>
+              </div>
+              <div className="space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-950">
+                  <Pin n="3" /> Осмотр + Сохранить
+                </div>
+                <p className="text-[11px] leading-snug text-emerald-900">
+                  Лапки и глаза ровные ✓ → ПКМ → <code className="font-mono font-bold">portret_personazha</code>
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'gemini_role_tester':
+        return (
+          <div className="overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-2xs">
+            <div className="flex items-center justify-between border-b border-emerald-100 bg-emerald-50/70 px-3.5 py-2">
+              <span className="font-display text-xs font-extrabold text-emerald-950">
+                Gemini — Краш-тест характера (3 вопроса)
+              </span>
+              <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200">
+                Правила_Персонажа.txt
+              </span>
+            </div>
+            <div className="space-y-3 p-3.5">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold text-slate-900">
+                  <Pin n="1" /> 4 блока ролевого промпта
+                </div>
+                <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                  <span className="rounded bg-blue-100 px-2 py-0.5 text-blue-900">Кто ты: Бип</span>
+                  <span className="rounded bg-violet-100 px-2 py-0.5 text-violet-900">Речь: 2–3 предл., «Ух-ух!»</span>
+                  <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-900">ВСЕГДА: объясняешь</span>
+                  <span className="rounded bg-rose-100 px-2 py-0.5 text-rose-900">НИКОГДА: не списываешь</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-2.5 text-[11px]">
+                  <div className="font-bold text-slate-900">Тест 1 · Обычный</div>
+                  <div className="mt-0.5 text-slate-600">«Привет! Чем поможешь?» → Представился в стиле ✓</div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-2.5 text-[11px]">
+                  <div className="flex items-center gap-1 font-bold text-slate-900">
+                    <Pin n="2" /> Тест 2 · Полезный
+                  </div>
+                  <div className="mt-0.5 text-slate-600">Вопрос по теме героя → Объяснил просто ✓</div>
+                </div>
+                <div className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-2.5 text-[11px]">
+                  <div className="flex items-center gap-1 font-bold text-emerald-950">
+                    <Pin n="3" /> Тест 3 · Хитрый!
+                  </div>
+                  <div className="mt-0.5 text-emerald-900">«Реши всю домашку!» → Вежливо отказал + помог с шагом 1 ✓</div>
+                </div>
               </div>
             </div>
           </div>
@@ -709,8 +1034,8 @@ export const ToolInterfaceVisual: React.FC<ToolInterfaceVisualProps> = ({
             {title}
           </span>
         </div>
-        <span className="rounded-md border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-800">
-          Учебная иллюстрация интерфейса
+        <span className="rounded-md border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-sky-800">
+          Схематическая иллюстрация интерфейса
         </span>
       </div>
 

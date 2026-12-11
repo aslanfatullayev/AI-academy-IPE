@@ -7,6 +7,7 @@ interface MarkdownRendererProps {
   accentHex?: string;
   accentSoft?: string;
   accentBorder?: string;
+  sectionStyle?: 'default' | 'cards' | 'chunked';
   interactiveChecklistPrefix?: string;
   checkedSteps?: Record<string, boolean>;
   onToggleStep?: (key: string) => void;
@@ -193,9 +194,40 @@ function parseMarkdownBlocks(markdown: string): Block[] {
   return blocks;
 }
 
+function renderHighlightedLine(line: string, lang: string): React.ReactNode {
+  if (!['html', 'css', 'js', 'javascript', 'ts', 'typescript', 'python', 'py', 'json'].includes(lang)) {
+    return line;
+  }
+  const tokens: React.ReactNode[] = [];
+  const regex =
+    /(\/\/.*$|#.*$|<\/?[a-zA-Z0-9-]+|\/?>|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:const|let|var|function|return|if|else|for|while|def|import|from|class|true|false|null|document|window|console)\b|\b\d+(?:px|rem|%|em)?\b)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let idx = 0;
+  while ((m = regex.exec(line)) !== null) {
+    if (m.index > last) tokens.push(line.slice(last, m.index));
+    const tok = m[0];
+    let cls = 'text-slate-100';
+    if (tok.startsWith('//') || tok.startsWith('#')) cls = 'text-slate-400 italic';
+    else if (tok.startsWith('<') || tok === '>' || tok === '/>') cls = 'text-sky-300 font-semibold';
+    else if (tok.startsWith('"') || tok.startsWith("'")) cls = 'text-emerald-300';
+    else if (/^\d/.test(tok)) cls = 'text-amber-300';
+    else cls = 'text-violet-300 font-semibold';
+    tokens.push(
+      <span key={idx++} className={cls}>
+        {tok}
+      </span>,
+    );
+    last = m.index + tok.length;
+  }
+  if (last < line.length) tokens.push(line.slice(last));
+  return tokens;
+}
+
 const CodeBlock: React.FC<{ code: string; lang: string }> = ({ code, lang }) => {
   const [copied, setCopied] = useState(false);
   const isPromptLike = !lang || lang === 'text' || lang === 'prompt' || lang === 'markdown';
+  const codeLines = code.split('\n');
 
   const handleCopy = async () => {
     try {
@@ -212,7 +244,7 @@ const CodeBlock: React.FC<{ code: string; lang: string }> = ({ code, lang }) => 
       <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/60 px-4 py-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300">
           {isPromptLike && <Sparkles className="h-3.5 w-3.5 text-amber-400" />}
-          {isPromptLike ? 'Пример промпта / шаблона' : lang.toUpperCase()}
+          {isPromptLike ? 'Пример промпта / шаблона' : `Код · ${lang.toUpperCase()}`}
         </span>
         <button
           type="button"
@@ -233,7 +265,16 @@ const CodeBlock: React.FC<{ code: string; lang: string }> = ({ code, lang }) => 
         </button>
       </div>
       <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-slate-100 whitespace-pre-wrap">
-        {code}
+        {codeLines.map((line, i) => (
+          <div key={i} className="flex gap-3">
+            {!isPromptLike && (
+              <span className="w-6 shrink-0 select-none text-right text-slate-500 tabular-nums">
+                {i + 1}
+              </span>
+            )}
+            <span className="flex-1">{renderHighlightedLine(line, lang)}</span>
+          </div>
+        ))}
       </pre>
     </div>
   );
@@ -244,6 +285,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   accentHex = '#2563EB',
   accentSoft = '#EFF6FF',
   accentBorder = '#BFDBFE',
+  sectionStyle = 'default',
   interactiveChecklistPrefix,
   checkedSteps,
   onToggleStep,
@@ -389,6 +431,16 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           }
 
           case 'paragraph':
+            if (sectionStyle === 'chunked') {
+              return (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 leading-7 text-slate-700"
+                >
+                  {renderInline(block.text)}
+                </div>
+              );
+            }
             return (
               <p key={idx} className="leading-7 text-slate-700">
                 {renderInline(block.text)}
@@ -471,6 +523,28 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             );
 
           case 'ul':
+            if (sectionStyle === 'cards') {
+              return (
+                <ul key={idx} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {block.items.map((item, iIdx) => (
+                    <li
+                      key={iIdx}
+                      className="flex flex-col gap-2 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs"
+                    >
+                      <span
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-lg font-mono text-xs font-bold text-white"
+                        style={{ backgroundColor: accentHex }}
+                      >
+                        {iIdx + 1}
+                      </span>
+                      <span className="text-sm leading-relaxed text-slate-700">
+                        {renderInline(item)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              );
+            }
             return (
               <ul key={idx} className="space-y-2.5 pl-1">
                 {block.items.map((item, iIdx) => (

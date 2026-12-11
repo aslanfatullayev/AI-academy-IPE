@@ -141,6 +141,42 @@ export const App: React.FC = () => {
     });
   }, []);
 
+  const handleSaveQuizResult = useCallback(
+    (lessonId: number, score: number, totalQuestions: number) => {
+      const percent =
+        totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
+      const passed = percent >= 70;
+      setProgress((prev) => {
+        const existing = prev.quizResults[lessonId];
+        const nextRecord = {
+          bestScore: existing ? Math.max(existing.bestScore, score) : score,
+          totalQuestions,
+          bestPercent: existing ? Math.max(existing.bestPercent, percent) : percent,
+          attempts: (existing?.attempts ?? 0) + 1,
+          passed: Boolean(existing?.passed || passed),
+          lastCompletedAt: new Date().toISOString(),
+        };
+        const shouldMarkComplete =
+          passed && !prev.completedLessons.includes(lessonId);
+        const completedLessons = shouldMarkComplete
+          ? [...prev.completedLessons, lessonId].sort((a, b) => a - b)
+          : prev.completedLessons;
+
+        const next: ProgressState = {
+          ...prev,
+          completedLessons,
+          quizResults: {
+            ...prev.quizResults,
+            [lessonId]: nextRecord,
+          },
+        };
+        saveProgress(next);
+        return next;
+      });
+    },
+    [],
+  );
+
   const handleResetProgress = useCallback(() => {
     const empty = clearProgress();
     setProgress(empty);
@@ -158,6 +194,7 @@ export const App: React.FC = () => {
         <MonthView
           month={month}
           completedLessons={progress.completedLessons}
+          quizResults={progress.quizResults}
           onNavigate={navigate}
           onToggleComplete={handleToggleComplete}
         />
@@ -178,8 +215,11 @@ export const App: React.FC = () => {
           isCompleted={progress.completedLessons.includes(lesson.id)}
           completedLessons={progress.completedLessons}
           checkedSteps={progress.checkedPracticeSteps}
+          quizResult={progress.quizResults[lesson.id]}
+          quizResults={progress.quizResults}
           onToggleComplete={handleToggleComplete}
           onTogglePracticeStep={handleTogglePracticeStep}
+          onSaveQuizResult={handleSaveQuizResult}
           onNavigate={navigate}
         />
       );

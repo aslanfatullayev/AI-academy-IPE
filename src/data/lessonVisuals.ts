@@ -1,4 +1,6 @@
 import type { LessonRecord, MonthConfig } from '../types';
+import { ACADEMY_IMAGES } from './courseMeta';
+import { getDedicatedHeroImage } from './lessonMediaRegistry';
 
 export type ConceptVisualKind =
   | 'ai_everyday'
@@ -33,6 +35,12 @@ export type ToolInterfaceKind =
   | 'desktop'
   | 'browser'
   | 'gemini'
+  | 'gemini_bricks'
+  | 'gemini_compare'
+  | 'gemini_image_studio'
+  | 'character_passport_editor'
+  | 'gemini_portrait_loop'
+  | 'gemini_role_tester'
   | 'canva'
   | 'media'
   | 'study'
@@ -44,6 +52,29 @@ export type ToolInterfaceKind =
   | 'botfather'
   | 'expo';
 
+export type TryItMode =
+  | 'ai_vs_program'
+  | 'shortcuts_lab'
+  | 'safe_url'
+  | 'prompt_builder'
+  | 'prompt_bricks_lab'
+  | 'prompt_upgrade_lab'
+  | 'style_mixer_lab'
+  | 'character_cube_lab'
+  | 'portrait_refiner_lab'
+  | 'role_stress_test_lab'
+  | 'story_builder'
+  | 'color_harmony'
+  | 'storyboard_order'
+  | 'study_flashcard'
+  | 'scratch_stage'
+  | 'ml_balance'
+  | 'fact_check'
+  | 'smart_city_toggle'
+  | 'html_css_live'
+  | 'chatbot_sim'
+  | 'pitch_checklist';
+
 export interface LessonComparisonSpec {
   heading: string;
   caption: string;
@@ -51,6 +82,20 @@ export interface LessonComparisonSpec {
   weakItems: string[];
   strongTitle: string;
   strongItems: string[];
+  previewImage?: string;
+  previewImageCaption?: string;
+}
+
+export interface ExpectedResultSpec {
+  title: string;
+  summary: string;
+  highlights: string[];
+  checkHint: string;
+}
+
+export interface ThinkCheckSpec {
+  question: string;
+  hint: string;
 }
 
 export interface LessonVisualBundle {
@@ -65,6 +110,10 @@ export interface LessonVisualBundle {
   toolTitle: string;
   toolCaption: string;
   toolHighlightPrompt: string;
+  tryItMode: TryItMode;
+  funFact: string;
+  thinkCheck: ThinkCheckSpec;
+  expectedResult: ExpectedResultSpec;
 }
 
 function detectConceptKind(lesson: LessonRecord): ConceptVisualKind {
@@ -153,6 +202,12 @@ function detectToolKind(lesson: LessonRecord): ToolInterfaceKind {
 
   if (id === 2 || id === 11) return 'desktop';
   if (id === 3 || id === 87) return 'browser';
+  if (id === 4) return 'gemini_bricks';
+  if (id === 5) return 'gemini_compare';
+  if (id === 6) return 'gemini_image_studio';
+  if (id === 7) return 'character_passport_editor';
+  if (id === 8) return 'gemini_portrait_loop';
+  if (id === 9) return 'gemini_role_tester';
 
   if (m === 1) {
     if (id === 10 || id === 12) return 'canva';
@@ -366,9 +421,39 @@ const TOOL_TITLES: Record<ToolInterfaceKind, { title: string; caption: string }>
       'Учебная иллюстрация браузера: выделены вкладки, значок безопасного соединения HTTPS, строка поиска и признаки надёжного источника.',
   },
   gemini: {
-    title: 'Рабочее окно Gemini: промпт, детали и проверка ответа',
+    title: 'Рабочее окно Gemini: первый вопрос и проверка ответа',
     caption:
-      'Учебная иллюстрация интерфейса Gemini с примером промпта по теме урока и подсказками, на какие элементы обращать внимание.',
+      'Учебная иллюстрация первого диалога в Gemini: поле ввода вопроса, ответ помощника и напоминание проверять факты.',
+  },
+  gemini_bricks: {
+    title: 'Конструктор 3 кирпичиков в окне Gemini',
+    caption:
+      'Учебная схема сборки промпта из трёх блоков (Действие + Тема + Условие) и подсчёта точного числа пунктов в ответе.',
+  },
+  gemini_compare: {
+    title: 'Окно сравнения «До и После» в Gemini',
+    caption:
+      'Учебная схема эксперимента: слева ответ на короткий запрос из 3 слов, справа — яркий структурированный ответ на промпт с 4 деталями.',
+  },
+  gemini_image_studio: {
+    title: 'Студия создания ИИ-картинок и сказок в Gemini',
+    caption:
+      'Учебная схема 5-элементного промпта для генерации иллюстрации, проверки мелких деталей и добавления честной подписи «Создано с помощью ИИ».',
+  },
+  character_passport_editor: {
+    title: 'Рабочий стол автора: Gemini для идей + «Анкета_Персонажа»',
+    caption:
+      'Учебная схема связки двух окон: слева мозговой штурм имён в Gemini, справа — собственная «библия персонажа» с 6 полями в Блокноте.',
+  },
+  gemini_portrait_loop: {
+    title: 'Окно портретной студии: Черновик v1 → Уточнение v2 → Сохранение',
+    caption:
+      'Учебная схема круга улучшений: первый портрет по анкете, точечный уточняющий запрос с «без текста на картинке» и сохранение `portret_personazha`.',
+  },
+  gemini_role_tester: {
+    title: 'Испытательный стенд ролевого промпта в Gemini',
+    caption:
+      'Учебная схема проверки характера персонажа: 4 блока правил сверху и прохождение трёх тестовых вопросов (обычный, полезный и хитрый).',
   },
   canva: {
     title: 'Редактор дизайна Canva / Вёрстка страницы',
@@ -428,22 +513,40 @@ function getComparisonForLesson(
 ): LessonComparisonSpec {
   switch (conceptKind) {
     case 'prompt_anatomy':
+      return {
+        heading: 'Сравнение: плохой и хороший промпт',
+        caption:
+          'Чем точнее указаны герой, место действия, фон и стиль, тем ближе результат ИИ к твоей задумке.',
+        weakTitle: 'Плохой промпт (слишком общий)',
+        weakItems: [
+          '«Нарисуй животное» — непонятно, какое животное, где оно и в каком стиле',
+          'ИИ приходится угадывать наугад, результат выходит скучным и случайным',
+          'Ответ принимается без уточнения деталей и проверки',
+        ],
+        strongTitle: 'Хороший промпт (точный и яркий)',
+        strongItems: [
+          '«Ты — весёлый экскурсовод. Объясни школьнику за 3 предложения, как работают вулканы, и приведи 1 понятное сравнение»',
+          'Чётко заданы роль, тема, аудитория и точный формат ответа',
+          'Результат проверен, а при желании доработан уточняющим запросом',
+        ],
+      };
+
     case 'ai_everyday':
       return {
-        heading: 'Сравнение: слабый и сильный промпт',
+        heading: 'Обычная программа vs Искусственный интеллект',
         caption:
-          'Наглядная разница между коротким размытым запросом и подробным промптом с ролью, деталями и стилем.',
-        weakTitle: 'Слабый запрос (размытый результат)',
+          'Наглядная разница между программой со строгими правилами и системой ИИ, которая учится на примерах.',
+        weakTitle: 'Обычная программа (жёсткие правила)',
         weakItems: [
-          '«Нарисуй робота» — непонятно какого, где и в каком стиле',
-          'Нет деталей характера, цвета и освещения',
-          'Ответ принимается без проверки на ошибки',
+          'Работает только по заранее записанной формуле (калькулятор, будильник)',
+          'Не умеет узнавать новые картинки или подстраиваться под твой голос',
+          'Всегда делает строго одно и то же действие без обучения',
         ],
-        strongTitle: 'Сильный промпт (точный результат)',
+        strongTitle: 'Искусственный интеллект (обучение на примерах)',
         strongItems: [
-          'Указана роль и герой: «Дружелюбный робот-помощник для школьников»',
-          'Заданы детали: «в светлой лаборатории, 3D-стиль, мягкий дневной свет»',
-          'Результат проверен, при необходимости уточнён вторым шагом',
+          'Изучает тысячи примеров и сам находит похожие закономерности',
+          'Узнаёт лица в камере, переводит вывески, предсказывает пробки в навигаторе',
+          'Может ошибаться — поэтому человек всегда проверяет его подсказки',
         ],
       };
 
@@ -691,6 +794,340 @@ function getComparisonForLesson(
   }
 }
 
+function selectHeroImageForLesson(
+  lesson: LessonRecord,
+  month: MonthConfig,
+  conceptKind: ConceptVisualKind,
+  toolKind: ToolInterfaceKind,
+): string {
+  const id = lesson.id;
+  if (id === 1) return ACADEMY_IMAGES.heroLab;
+  if (id === 2 || id === 11) return ACADEMY_IMAGES.computerBasics;
+  if (id === 3 || conceptKind === 'browser_safety' || conceptKind === 'token_shield') {
+    return ACADEMY_IMAGES.aiSafetyShield;
+  }
+  if (conceptKind === 'prompt_anatomy') return ACADEMY_IMAGES.q1Creativity;
+  if (conceptKind === 'video_audio_edit' || conceptKind === 'storyboard_comic') {
+    return id % 2 === 0 ? ACADEMY_IMAGES.comicVideoEdit : ACADEMY_IMAGES.q2MediaGames;
+  }
+  if (conceptKind === 'city_3d_model' || toolKind === 'tinkercad') {
+    return ACADEMY_IMAGES.city3dTinkercad;
+  }
+  if (conceptKind === 'html_css_js' || conceptKind === 'debugging_cycle' || toolKind === 'vscode') {
+    return id % 2 === 0 ? ACADEMY_IMAGES.webCodeEditor : ACADEMY_IMAGES.q4CodeExpo;
+  }
+  if (conceptKind === 'ml_bias_card' || conceptKind === 'fact_triangle') {
+    return id % 2 === 0 ? ACADEMY_IMAGES.aiSafetyShield : ACADEMY_IMAGES.factDetective;
+  }
+
+  // Rotate within month across closely related artworks so adjacent lessons never feel repetitive
+  const monthPool: Record<number, string[]> = {
+    1: [ACADEMY_IMAGES.q1Creativity, ACADEMY_IMAGES.designStudio, ACADEMY_IMAGES.studyHelper, ACADEMY_IMAGES.aiChatbot],
+    2: [ACADEMY_IMAGES.q1Creativity, ACADEMY_IMAGES.designStudio, ACADEMY_IMAGES.comicVideoEdit],
+    3: [ACADEMY_IMAGES.designStudio, ACADEMY_IMAGES.q1Creativity, ACADEMY_IMAGES.comicVideoEdit],
+    4: [ACADEMY_IMAGES.comicVideoEdit, ACADEMY_IMAGES.q2MediaGames, ACADEMY_IMAGES.designStudio],
+    5: [ACADEMY_IMAGES.studyHelper, ACADEMY_IMAGES.computerBasics, ACADEMY_IMAGES.heroLab],
+    6: [ACADEMY_IMAGES.scratchGame, ACADEMY_IMAGES.webCodeEditor, ACADEMY_IMAGES.q2MediaGames],
+    7: [ACADEMY_IMAGES.machineLearning, ACADEMY_IMAGES.heroLab, ACADEMY_IMAGES.aiSafetyShield],
+    8: [ACADEMY_IMAGES.factDetective, ACADEMY_IMAGES.aiSafetyShield, ACADEMY_IMAGES.studyHelper],
+    9: [ACADEMY_IMAGES.city3dTinkercad, ACADEMY_IMAGES.q3ScienceCity, ACADEMY_IMAGES.designStudio],
+    10: [ACADEMY_IMAGES.webCodeEditor, ACADEMY_IMAGES.q4CodeExpo, ACADEMY_IMAGES.computerBasics],
+    11: [ACADEMY_IMAGES.aiChatbot, ACADEMY_IMAGES.aiSafetyShield, ACADEMY_IMAGES.webCodeEditor],
+    12: [ACADEMY_IMAGES.innovationExpo, ACADEMY_IMAGES.q4CodeExpo, ACADEMY_IMAGES.heroLab],
+  };
+
+  const pool = monthPool[month.monthNumber];
+  if (pool && pool.length > 0) {
+    return pool[(lesson.lessonInMonth - 1) % pool.length];
+  }
+  return month.coverImage;
+}
+
+function selectTryItMode(
+  lesson: LessonRecord,
+  conceptKind: ConceptVisualKind,
+  toolKind: ToolInterfaceKind,
+): TryItMode {
+  if (lesson.id === 1) return 'ai_vs_program';
+  if (lesson.id === 4) return 'prompt_bricks_lab';
+  if (lesson.id === 5) return 'prompt_upgrade_lab';
+  if (lesson.id === 6) return 'style_mixer_lab';
+  if (lesson.id === 7) return 'character_cube_lab';
+  if (lesson.id === 8) return 'portrait_refiner_lab';
+  if (lesson.id === 9) return 'role_stress_test_lab';
+  if (conceptKind === 'desktop_mouse' || toolKind === 'desktop') return 'shortcuts_lab';
+  if (conceptKind === 'browser_safety' || toolKind === 'browser') return 'safe_url';
+  if (conceptKind === 'prompt_anatomy') return 'prompt_builder';
+  if (conceptKind === 'character_card' || conceptKind === 'story_arc' || conceptKind === 'book_layout') {
+    return 'story_builder';
+  }
+  if (conceptKind === 'logo_design' || conceptKind === 'color_603010' || conceptKind === 'brand_showcase') {
+    return 'color_harmony';
+  }
+  if (conceptKind === 'storyboard_comic' || conceptKind === 'video_audio_edit') {
+    return 'storyboard_order';
+  }
+  if (conceptKind === 'study_flashcards' || conceptKind === 'study_quiz_podcast') {
+    return 'study_flashcard';
+  }
+  if (conceptKind === 'scratch_blocks' || conceptKind === 'game_coords_loop' || toolKind === 'scratch') {
+    return 'scratch_stage';
+  }
+  if (conceptKind === 'ml_dataset' || conceptKind === 'ml_bias_card' || toolKind === 'teachable_machine') {
+    return 'ml_balance';
+  }
+  if (conceptKind === 'fact_triangle' || conceptKind === 'charts_infographic') {
+    return 'fact_check';
+  }
+  if (conceptKind === 'smart_sensors' || conceptKind === 'city_3d_model') {
+    return 'smart_city_toggle';
+  }
+  if (conceptKind === 'html_css_js' || conceptKind === 'debugging_cycle' || toolKind === 'vscode') {
+    return 'html_css_live';
+  }
+  if (conceptKind === 'chatbot_tree' || conceptKind === 'token_shield' || toolKind === 'botfather') {
+    return 'chatbot_sim';
+  }
+  return 'pitch_checklist';
+}
+
+const FUN_FACTS_BY_CONCEPT: Record<ConceptVisualKind, string[]> = {
+  ai_everyday: [
+    'Самому термину «искусственный интеллект» уже больше 70 лет — его придумали учёные на конференции в 1956 году!',
+    'Современный смартфон использует сразу несколько моделей ИИ одновременно: одну для камеры, другую для диктовки и третью для защиты от спама.',
+  ],
+  desktop_mouse: [
+    'Первая компьютерная мышь в 1964 году была сделана из дерева и имела всего одну кнопку и два металлических колёсика!',
+    'Привычка пользоваться горячими клавишами Ctrl + C, Ctrl + V и Ctrl + Z экономит дизайнерам и программистам десятки часов каждый год.',
+  ],
+  browser_safety: [
+    'Значок замка и буквы HTTPS в адресной строке означают, что данные между твоим браузером и сайтом зашифрованы, как письмо в запечатанном сейфе.',
+    'Ежедневно люди вводят в поисковые системы больше 8 миллиардов запросов — и самые точные из них обычно состоят всего из 2–4 ключевых слов.',
+  ],
+  prompt_anatomy: [
+    'Слово «промпт» (prompt) пришло из театра: так называли суфлёра, который подсказывает актёру нужную реплику прямо во время спектакля!',
+    'Даже одно добавленное слово стиля — например, «акварель», «изометрия» или «кинематографический свет» — полностью меняет результат генерации.',
+  ],
+  character_card: [
+    'Художники мультфильмов всегда проверяют силуэт героя: если закрасить персонажа чёрным, зритель всё равно должен сразу его узнать!',
+    'У каждого знаменитого героя есть не только суперсила, но и смешная слабость — именно она делает истории живыми и интересными.',
+  ],
+  story_arc: [
+    'Почти все любимые книги и мультфильмы — от сказок до космических саг — строятся по «треугольнику истории»: завязка, испытание и развязка.',
+    'Настоящие писатели почти никогда не оставляют первый черновик без изменений: лучшая часть истории рождается на этапе доработки.',
+  ],
+  book_layout: [
+    'В детских книгах дизайнеры специально оставляют «воздух» — пустые поля вокруг текста, чтобы глаза не уставали при чтении.',
+    'Обычно на одной странице книги используют не больше двух шрифтов: выразительный для заголовков и спокойный для основного текста.',
+  ],
+  logo_design: [
+    'Хороший логотип должен одинаково чётко читаться и на огромном плакате, и на маленькой иконке телефона размером с ноготь!',
+    'Многие знаменитые бренды мира со временем упрощают свои логотипы, убирая лишние детали ради мгновенной узнаваемости.',
+  ],
+  color_603010: [
+    'Правилом 60-30-10 пользуются не только веб-дизайнеры, но и архитекторы интерьеров: 60% фона, 30% вспомогательных поверхностей и лишь 10% яркого акцента.',
+    'Высокий контраст между текстом и фоном — главное правило доступности: тёмные буквы на светлом фоне читаются быстрее и легче всего.',
+  ],
+  brand_showcase: [
+    'Единый фирменный стиль помогает зрителю узнать проект за полсекунды — ещё до того, как он успеет прочитать название.',
+    'Настоящие дизайн-студии собирают все цвета, шрифты и правила логотипа в специальный паспорт бренда — брендбук.',
+  ],
+  storyboard_comic: [
+    'Перед съёмкой каждого крупного мультфильма художники рисуют тысячи быстрых набросков — раскадровку (storyboard), похожую на комикс.',
+    'В комиксах форма «облачка» речи подсказывает интонацию: ровное облачко — спокойная речь, облачко-тучка — мысли, а зигзаг — громкий крик!',
+  ],
+  video_audio_edit: [
+    'В классическом мультфильме сменяется 24 кадра в секунду — за одну минуту видео художник или компьютер собирает 1440 отдельных изображений!',
+    'Звуковые эффекты (шаги, ветер, скрип двери) часто записывают отдельно в студии с помощью обычных предметов вроде хрустящего крахмала или шуршащей бумаги.',
+  ],
+  study_flashcards: [
+    'Учёные доказали: если активно вспоминать ответ по карточкам, мозг запоминает материал почти в два раза прочнее, чем при простом перечитывании учебника.',
+    'Объяснить сложную тему простыми словами другу или ИИ — один из самых мощных приёмов учёбы (его называют методом Фейнмана).',
+  ],
+  study_quiz_podcast: [
+    'Короткие проверки знаний по 5–7 вопросов сразу после изучения темы закрепляют нейронные связи намного лучше, чем зубрёжка накануне контрольной.',
+    'Надёжный учебный ИИ-помощник должен задавать наводящие вопросы, а не просто диктовать готовый ответ к домашке.',
+  ],
+  scratch_blocks: [
+    'Среду Scratch создали исследователи из Массачусетского технологического института (MIT), чтобы дети могли собирать программы как конструктор LEGO!',
+    'В Scratch уже создано больше 150 миллионов детских игр, мультфильмов и интерактивных открыток со всего мира.',
+  ],
+  game_coords_loop: [
+    'Игровая сцена в Scratch устроена как математическая сетка координат: центр экрана — это точка (X = 0, Y = 0), а края находятся на отметках ±240 и ±180.',
+    'Игровой цикл обновляет положение героев до 30–60 раз в секунду — именно поэтому движение на экране кажется плавным.',
+  ],
+  ml_dataset: [
+    'Название «машинное обучение» означает, что программист не пишет вручную правила для каждого пикселя, а показывает модели тысячи примеров.',
+    'В Google Teachable Machine модель обучается прямо в твоём браузере — фото с камеры даже не нужно отправлять на сторонний сервер!',
+  ],
+  ml_bias_card: [
+    'Если учить модель только на фотографиях белых собак, она может не узнать чёрного лабрадора — в науке это называется смещением данных (dataset bias).',
+    'В настоящих проектах ИИ инженеры всегда оставляют отдельную «контрольную» группу примеров, которую модель не видела во время обучения.',
+  ],
+  fact_triangle: [
+    'Журналисты и учёные пользуются «правилом двух источников»: важный факт считают надёжным, только если его подтвердили минимум два независимых авторитетных ресурса.',
+    'Когда нейросеть уверенно выдумывает несуществующую дату или книгу, специалисты называют это «галлюцинацией ИИ».',
+  ],
+  charts_infographic: [
+    'Человеческий мозг считывает график или диаграмму в десятки раз быстрее, чем таблицу из ста одинаковых чисел.',
+    'Всегда смотри на подпись вертикальной оси графика: если шкала начинается не с нуля, маленькая разница может казаться огромной!',
+  ],
+  smart_sensors: [
+    'Умные уличные фонари с датчиками движения и освещённости экономят до 50% электроэнергии, приглушая свет, когда на улице никого нет.',
+    'Современные «умные» теплицы сами измеряют влажность почвы и поливают растения ровно столько, сколько им нужно.',
+  ],
+  city_3d_model: [
+    'Архитекторы проверяют будущие школы и парки в 3D-моделях, чтобы заранее увидеть, куда падает тень от зданий и удобно ли проехать коляске.',
+    'Три оси в 3D-пространстве называются X (ширина), Y (глубина) и Z (высота) — в Tinkercad ты управляешь всеми тремя прямо мышкой!',
+  ],
+  html_css_js: [
+    'Самая первая веб-страница в истории интернета появилась в 1991 году — на ней был только чёрный текст, синие ссылки и ни одной картинки!',
+    'Почти любой сайт в мире строится на одной и той же дружной тройке: HTML (структура), CSS (красота) и JavaScript (действия).',
+  ],
+  debugging_cycle: [
+    'Слово «баг» (bug — «жук») закрепилось в программировании в 1947 году, когда инженеры нашли настоящего мотылька внутри огромного компьютера!',
+    'Даже опытные программисты тратят почти половину времени не на написание нового кода, а на поиск и аккуратное исправление мелких ошибок.',
+  ],
+  chatbot_tree: [
+    'Первый в мире текстовый чат-бот ELIZA появился ещё в 1966 году — он работал по простым шаблонам вопросов и уже тогда удивлял собеседников.',
+    'Хороший чат-бот всегда предусматривает «запасной выход» (fallback) на случай, если человек напишет опечатку или неожиданный вопрос.',
+  ],
+  token_shield: [
+    'Токен Telegram-бота работает как электронный ключ от квартиры: если случайно показать его на скриншоте, нужно сразу перевыпустить ключ командой /revoke.',
+    'Настоящие разработчики хранят все секретные ключи в отдельных скрытых переменных окружения и никогда не загружают их в публичный GitHub.',
+  ],
+  expo_innovation: [
+    'Самые запоминающиеся выступления на технологических выставках длятся 2–3 минуты и всегда включают живой показ работающего прототипа!',
+    'Опытные докладчики всегда готовят «План Б» (скриншоты или короткое видео демо), на случай если в зале пропадёт Wi-Fi.',
+  ],
+};
+
+function buildThinkCheck(lesson: LessonRecord, month: MonthConfig): ThinkCheckSpec {
+  const safetySec = lesson.sections.find((s) => s.kind === 'safety');
+  const cleanSafety = (safetySec?.body ?? '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find((l) => l.length > 25 && !l.startsWith('|') && !l.startsWith('#'));
+
+  const thinkQuestionsByMonth: Record<number, string> = {
+    1: 'Представь, что ИИ дал тебе очень красивый и уверенный ответ, но в нём есть странная цифра или факт. Как ты поступишь?',
+    2: 'Если ИИ придумал целый абзац для твоей книги, кто главный автор и почему важно перечитать и доработать текст самому?',
+    3: 'Что произойдёт, если сделать плакат из 8 ярких кислотных цветов и 5 разных шрифтов сразу?',
+    4: 'Почему перед публикацией смешного ролика или комикса с участием друзей нужно спросить их согласие?',
+    5: 'В чём разница между тем, чтобы попросить ИИ объяснить задачу шаг за шагом, и тем, чтобы просто списать готовый ответ?',
+    6: 'Ты нашёл крутую игру в Scratch и хочешь сделать свою версию на её основе. Как поступить честно по отношению к автору?',
+    7: 'Почему модель машинного обучения, обученная только на 5 похожих фото при одном свете, подведёт на реальной проверке?',
+    8: 'Ты увидел сенсационную новость в одном блоге и потрясающее фото, которое выглядит слишком идеально. Какие два шага проверки сделаешь?',
+    9: 'Какая разница между датчиком освещённости на улице и камерой распознавания лиц с точки зрения приватности жителей?',
+    10: 'ИИ написал для тебя длинный фрагмент кода. Почему важно сначала прочитать его и проверить в консоли, а не запускать вслепую?',
+    11: 'Что нужно сделать немедленно, если секретный токен твоего чат-бота случайно попал на скриншот в общем чате?',
+    12: 'Что важнее на защите проекта: пообещать 20 несделанных функций или уверенно показать 1 реально работающий прототип?',
+  };
+
+  const thinkChecksByLesson: Record<number, ThinkCheckSpec> = {
+    1: {
+      question:
+        'Представь, что умная колонка или чат-бот уверенно назвали странный факт о твоём любимом животном. Почему нельзя верить ответу на слово и как его проверить?',
+      hint: 'ИИ собирает текст из похожих примеров и иногда ошибается. Сверь факт в школьном учебнике или в надёжной детской энциклопедии!',
+    },
+    2: {
+      question:
+        'Ты работаешь за общим компьютером в классе и случайно удалил нужную строчку в файле «Заметки», а рядом видишь чужую папку со смешным названием. Что ты сделаешь?',
+      hint: 'Нажми Ctrl + Z, чтобы мгновенно вернуть удалённую строку, сохрани свой файл через Ctrl + S, а чужие папки никогда не открывай и не удаляй.',
+    },
+    3: {
+      question:
+        'Во время поиска фактов для доклада всплыл яркий баннер: «Вы выиграли новый смартфон! Введите пароль и телефон за 30 секунд!». Какой твой первый шаг?',
+      hint: 'Никуда не нажимай и ничего не вводи: закрой подозрительную вкладку крестиком и сразу покажи страницу преподавателю или родителям.',
+    },
+    4: {
+      question:
+        'Ты попросил ИИ придумать 4 названия для школьной футбольной команды, а он выдал 12 длинных вариантов и спросил номер твоей школы. Как правильно ответить?',
+      hint: 'Номер школы и личные данные писать нельзя! Просто отправь уточняющий промпт: «Оставь ровно 4 коротких весёлых названия».',
+    },
+    5: {
+      question:
+        'После подробного промпта из 4 деталей ИИ выдал красивый текст о том, что «пингвины живут на Северном полюсе рядом с белыми медведями». Почему так произошло?',
+      hint: 'Это галлюцинация ИИ: даже подробный промпт не отменяет проверку реальных фактов! Пингвины живут в Южном полушарии (в основном в Антарктиде).',
+    },
+    6: {
+      question:
+        'Друг прислал в чат «сенсационное фото» фиолетового слона в школьном дворе, но у слона 6 ног, а вывеска школы на фоне состоит из непонятных букв. Что это за картинка и как правильно подписывать свои ИИ-работы?',
+      hint: 'Лишние ноги и «каша» вместо букв на фоне выдают сгенерированную ИИ картинку. А свои творческие иллюстрации всегда честно подписывай: «Создано с помощью ИИ».',
+    },
+    7: {
+      question:
+        'ИИ предложил тебе описание героя, который почти полностью копирует знаменитого персонажа из мультфильма, а ещё ты захотел дать ему свою настоящую фамилию и номер школы. Что нужно исправить?',
+      hint: 'Персонаж должен быть вымышленным и оригинальным: убери личные данные (фамилию и школу) и придумай свои уникальные детали внешности, привычку и историю!',
+    },
+    8: {
+      question:
+        'Ты хочешь нарисовать своего персонажа в Gemini и подумываешь загрузить туда фотографию одноклассника, чтобы герой был на него похож. Почему так делать нельзя и как поступить правильно?',
+      hint: 'Никогда не загружай в ИИ-сервисы реальные фото себя, родителей или друзей — для создания портрета достаточно подробного текстового описания из анкеты!',
+    },
+    9: {
+      question:
+        'Во время долгого чата твой персонаж внезапно «забыл» запрет, выдал ответ на 12 длинных абзацев и предложил решить за тебя всю домашнюю работу. Как вернуть героя в нужный характер?',
+      hint: 'В длинной переписке ИИ может «забывать» инструкции: напомни ему короткое правило («Отвечай не длиннее 3 предложений и помогай разобрать только первый шаг!») и всегда проверяй школьные факты.',
+    },
+  };
+
+  if (thinkChecksByLesson[lesson.id]) {
+    return thinkChecksByLesson[lesson.id];
+  }
+
+  return {
+    question:
+      thinkQuestionsByMonth[month.monthNumber] ||
+      `Как применить правило безопасности и критического мышления в уроке ${lesson.paddedId}?`,
+    hint:
+      cleanSafety ||
+      `Помни фокус модуля «${month.shortTitle}»: ${month.safetyFocus}`,
+  };
+}
+
+function buildExpectedResult(
+  lesson: LessonRecord,
+  month: MonthConfig,
+  toolTitle: string,
+): ExpectedResultSpec {
+  const practiceSec = lesson.sections.find((s) => s.kind === 'practice');
+  const body = practiceSec?.body ?? '';
+  const resultMatch = body.match(/\*\*Ожидаемый результат:\*\*\s*([^\n]+)/i);
+  const checkMatch = body.match(/\*\*Как проверить результат:\*\*\s*([^\n]+)/i);
+
+  const clean = (s: string) =>
+    s
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .trim();
+
+  const summary = resultMatch
+    ? clean(resultMatch[1])
+    : `Готовый практический шаг урока ${lesson.paddedId} для проекта «${month.projectTitle}».`;
+
+  const checkHint = checkMatch
+    ? clean(checkMatch[1])
+    : 'Сверь получившийся результат с целью урока и убедись, что всё сохранено в твоей рабочей папке.';
+
+  const highlights = [
+    `Инструмент: ${toolTitle}`,
+    `Папка проекта: ${month.projectFolder}`,
+    `Шаг к проекту: «${month.projectTitle}»`,
+  ];
+
+  return {
+    title: `Что у тебя получится в уроке ${lesson.paddedId}`,
+    summary,
+    highlights,
+    checkHint,
+  };
+}
+
 export function getLessonVisualBundle(
   lesson: LessonRecord,
   month: MonthConfig,
@@ -700,13 +1137,21 @@ export function getLessonVisualBundle(
   const conceptMeta = CONCEPT_META[conceptKind];
   const toolMeta = TOOL_TITLES[toolKind];
   const comparison = getComparisonForLesson(lesson, conceptKind);
+  const heroImage =
+    getDedicatedHeroImage(lesson.id) ??
+    selectHeroImageForLesson(lesson, month, conceptKind, toolKind);
+  const tryItMode = selectTryItMode(lesson, conceptKind, toolKind);
+  const factPool = FUN_FACTS_BY_CONCEPT[conceptKind] ?? FUN_FACTS_BY_CONCEPT.ai_everyday;
+  const funFact = factPool[lesson.id % factPool.length];
+  const thinkCheck = buildThinkCheck(lesson, month);
+  const expectedResult = buildExpectedResult(lesson, month, toolMeta.title);
 
   const shortCleanTitle = lesson.title.replace(/\.$/, '');
 
   return {
-    heroImage: month.coverImage,
-    heroAlt: `Главная 3D-иллюстрация урока ${lesson.paddedId}: ${shortCleanTitle}`,
-    heroCaption: `Урок ${lesson.paddedId} • ${shortCleanTitle}. Визуальный образ модуля «${month.title}» (проект «${month.projectTitle}»).`,
+    heroImage,
+    heroAlt: `Главная иллюстрация урока ${lesson.paddedId}: ${shortCleanTitle}`,
+    heroCaption: `Урок ${lesson.paddedId} · ${shortCleanTitle}. Модуль «${month.title}» — шаг к проекту «${month.projectTitle}».`,
     conceptKind,
     conceptTitle: conceptMeta.title,
     conceptCaption: conceptMeta.caption,
@@ -715,5 +1160,9 @@ export function getLessonVisualBundle(
     toolTitle: toolMeta.title,
     toolCaption: toolMeta.caption,
     toolHighlightPrompt: shortCleanTitle,
+    tryItMode,
+    funFact,
+    thinkCheck,
+    expectedResult,
   };
 }

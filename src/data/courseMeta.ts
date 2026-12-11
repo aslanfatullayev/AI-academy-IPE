@@ -11,6 +11,12 @@ import q3ScienceCityImg from '../assets/images/cover_q3_science_city_17968143261
 import q4CodeExpoImg from '../assets/images/cover_q4_code_expo_1796814326994.jpg';
 import aiChatbotImg from '../assets/images/lesson_ai_chatbot_1796822219209.jpg';
 import innovationExpoImg from '../assets/images/cover_innovation_expo_1796814331635.jpg';
+import promptCatMoonImg from '../assets/images/lesson_prompt_cat_moon_1796979867918.jpg';
+import computerBasicsImg from '../assets/images/lesson_computer_basics_1796979927819.jpg';
+import comicVideoEditImg from '../assets/images/lesson_comic_video_edit_1796979934910.jpg';
+import city3dTinkercadImg from '../assets/images/lesson_3d_tinkercad_city_1796979935380.jpg';
+import webCodeEditorImg from '../assets/images/lesson_web_code_editor_1796979930178.jpg';
+import aiSafetyShieldImg from '../assets/images/lesson_ai_safety_shield_1796979927715.jpg';
 
 export const ACADEMY_IMAGES = {
   heroLab: heroLabImg,
@@ -25,6 +31,12 @@ export const ACADEMY_IMAGES = {
   q4CodeExpo: q4CodeExpoImg,
   aiChatbot: aiChatbotImg,
   innovationExpo: innovationExpoImg,
+  promptCatMoon: promptCatMoonImg,
+  computerBasics: computerBasicsImg,
+  comicVideoEdit: comicVideoEditImg,
+  city3dTinkercad: city3dTinkercadImg,
+  webCodeEditor: webCodeEditorImg,
+  aiSafetyShield: aiSafetyShieldImg,
 } as const;
 
 export const QUARTERS = [

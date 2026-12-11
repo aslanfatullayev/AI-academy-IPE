@@ -58,6 +58,24 @@ export const LessonComparisonVisual: React.FC<LessonComparisonVisualProps> = ({
         </div>
       </div>
 
+      {spec.previewImage && (
+        <div className="border-t border-slate-100 bg-slate-50/50 px-4 py-3.5">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <img
+              src={spec.previewImage}
+              alt={spec.previewImageCaption || spec.heading}
+              referrerPolicy="no-referrer"
+              className="aspect-16/9 max-h-64 w-full object-cover"
+            />
+            {spec.previewImageCaption && (
+              <div className="border-t border-slate-100 bg-white px-3.5 py-2 text-xs font-medium text-slate-600">
+                {spec.previewImageCaption}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <figcaption className="border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-xs leading-relaxed text-slate-600">
         {spec.caption}
       </figcaption>

@@ -9,13 +9,14 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import type { MonthWithLessons, RouteView } from '../types';
+import type { MonthWithLessons, QuizResultRecord, RouteView } from '../types';
 import { LessonIllustration } from './LessonIllustration';
 import { MermaidDiagram } from './MermaidDiagram';
 
 interface MonthViewProps {
   month: MonthWithLessons;
   completedLessons: number[];
+  quizResults: Record<number, QuizResultRecord>;
   onNavigate: (view: RouteView) => void;
   onToggleComplete: (lessonId: number) => void;
 }
@@ -23,6 +24,7 @@ interface MonthViewProps {
 export const MonthView: React.FC<MonthViewProps> = ({
   month,
   completedLessons,
+  quizResults,
   onNavigate,
   onToggleComplete,
 }) => {
@@ -320,12 +322,19 @@ export const MonthView: React.FC<MonthViewProps> = ({
                       {lesson.shortOutcome}
                     </p>
 
-                    <div
-                      className="mt-auto flex items-center gap-1.5 pt-4 text-xs font-bold"
-                      style={{ color: month.theme.accentText }}
-                    >
-                      <span>Открыть урок</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-xs font-bold">
+                      <span
+                        className="inline-flex items-center gap-1.5"
+                        style={{ color: month.theme.accentText }}
+                      >
+                        <span>Открыть урок</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      </span>
+                      {quizResults[lesson.id] && (
+                        <span className="font-mono text-[11px] font-bold text-emerald-700 tabular-nums">
+                          Тест {quizResults[lesson.id].bestPercent}%
+                        </span>
+                      )}
                     </div>
                   </button>
                 </div>
